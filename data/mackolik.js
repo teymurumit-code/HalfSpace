@@ -1,0 +1,1 @@
+const MACKOLIK_DATA = {};
