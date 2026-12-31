@@ -59,3 +59,8 @@ footer{background:var(--navy);color:#c5d0db;font-size:14px}footer .wrap{padding-
 
 .pos-v{color:var(--good)}.neg-v{color:var(--bad)}.imp td,.imp th{padding:9px 6px}.ha .on{background:var(--soft);font-weight:600}.picks.four{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.sec:empty{display:none}
 @media(max-width:620px){.imp td,.imp th{font-size:13px;padding:8px 4px}}
+
+.kunye{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 18px;margin:0}.kunye dt{font-size:14px;opacity:.75}.kunye dd{margin:2px 0 0;font-weight:600;font-size:18px}.uyari{border-left:4px solid var(--bad);border-radius:6px 14px 14px 6px}
+.deger{width:100%;max-width:760px;height:auto;display:block;overflow:visible}.deger polygon{fill:var(--teal);opacity:.12}.deger polyline{fill:none;stroke:var(--teal);stroke-width:3;stroke-linejoin:round}.deger circle{fill:var(--teal)}.deger text{font:600 16px Inter,sans-serif;fill:var(--ink)}.deger .t{font-weight:400;font-size:14px;fill:var(--mute)}
+.mrow.dg{grid-template-columns:minmax(0,1.200fr) minmax(0,1.500fr) 118px}td small{color:var(--mute)}
+@media(max-width:620px){.deger text{font-size:21px}.deger .t{font-size:19px}.mrow.dg{grid-template-columns:minmax(0,1fr) 118px}}

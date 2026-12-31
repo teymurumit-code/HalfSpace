@@ -12,7 +12,7 @@ const load=f=>loading[f]??=new Promise((ok,no)=>{const s=document.createElement(
 const radarAll=()=>typeof PLAYER_RADAR_DATA==='undefined'?{}:PLAYER_RADAR_DATA;
 const euroAll=()=>globalThis.EUROPE_DATA||{};
 // Bu sezon: eu-<lig>.js + ist-<lig>.js (şut, korner, kart). Geçmiş: g-<lig>-<sezon>.js
-const loadLeague=(l,s=NOW)=>s!==NOW?load(`g-${l}-${sCode(s)}`):l==='tr'?null:Promise.all([load('eu-'+l),['268','69'].includes(l)?null:load('ist-'+l).catch(()=>{})]);
+const loadLeague=(l,s=NOW)=>s!==NOW?Promise.all([load(`g-${l}-${sCode(s)}`),load('mk-gecmis').catch(()=>{})]):l==='tr'?null:Promise.all([load('eu-'+l),load('mk-'+l).catch(()=>{}),['268','69'].includes(l)?null:load('ist-'+l).catch(()=>{})]);
 const isTR=()=>league==='tr'&&season===NOW;
 const fmAll=()=>typeof FM_SUPERLIG==='undefined'?[]:[...FM_SUPERLIG.players,...(FM_SUPERLIG.supplementalPlayers||[])];
 
@@ -51,6 +51,9 @@ const TR_METRICS=[
  {k:'pos',l:'Topa sahip olma',p:1,g:'h',neu:1,f:t=>mk(t,'Topla Oynama (%)')},
  {k:'pas',l:'Başarılı pas',u:'maç başına',g:'h',neu:1,f:t=>mk(t,'Maç Başı İsabetli Pas')},
  {k:'cor',l:'Korner',u:'maç başına',g:'h',f:t=>sum(t).corners},
+ {k:'dri',l:'Başarılı dribling',u:'maç başına',g:'h',f:t=>mk(t,'Maç Başı Başarılı Top Sürme')},
+ {k:'rpa',l:'Rakip sahada başarılı pas',u:'maç başına',g:'h',neu:1,f:t=>mk(t,'Maç Başı Rakip Sahada İsabetli Pas')},
+ {k:'hiz',l:'Hızlı hücum golü',u:'toplam',g:'h',f:t=>mk(t,'Hızlı Hücum Golleri')},
  {k:'ga',l:'Yenilen gol',u:'maç başına',g:'s',asc:1,q:1,f:gaA},
  {k:'xga',l:'Rakibin gol beklentisi (xGA)',u:'maç başına',g:'s',asc:1,q:1,f:per('Karşılaşılan Gol Beklentisi (xGA)')},
  {k:'ppda',l:'Pres yoğunluğu (PPDA)',u:'düşük olan daha yoğun',g:'s',asc:1,neu:1,f:t=>mk(t,'PPDA')},
@@ -59,13 +62,16 @@ const TR_METRICS=[
  {k:'rec',l:'Top kazanma',u:'maç başına',g:'s',f:t=>mk(t,'Maç Başı Top Kazanma')},
  {k:'int',l:'Pas arası',u:'maç başına',g:'s',f:t=>mk(t,'Maç Başı Pas Arası')},
  {k:'tac',l:'Başarılı müdahale',u:'maç başına',g:'s',f:t=>mk(t,'Maç Başı Başarılı Müdahale')},
+ {k:'iki',l:'Kazanılan ikili mücadele',p:1,g:'s',f:t=>mk(t,'Kazanılan İkili Mücadele (%)')},
  {k:'aer',l:'Kazanılan hava topu',p:1,g:'s',f:t=>mk(t,'Kazanılan Hava Topu Mücadelesi (%)')},
  {k:'yel',l:'Sarı kart',u:'maç başına',g:'s',asc:1,f:t=>sum(t).yellow}];
+// Maçkolik takım ölçütleri: bu sezon mk-<lig>.js, geçmiş mk-gecmis.js
+const mq=k=>t=>{const S=season===NOW?globalThis.MKNOW?.[league]:null,K=S?S.k:globalThis.MKG?.k,T=S?S.t:season===NOW?null:globalThis.MKG?.l[league]?.[season];return T?.[t.id]?.[K.indexOf(k)]??null};
 const es=(key,o={})=>t=>{const r=data()?.teamStats?.[t.id]?.[key],v=o.sec?r?.secondary:r?.value;return !Number.isFinite(v)?null:o.per?div(v,r.matches):v};
 const EU_METRICS=[
  {k:'gf',l:'Atılan gol',u:'maç başına',g:'h',q:1,f:gfA},
  {k:'xg',l:'Gol beklentisi (xG)',u:'maç başına',g:'h',q:1,f:es('expected_goals_team',{per:1})},
- {k:'sh',l:'Şut',u:'maç başına',g:'h',q:1,f:t=>sum(t).shots},
+ {k:'sh',l:'Şut',u:'maç başına',g:'h',q:1,f:t=>sum(t).shots??mq('sut')(t)},
  {k:'st',l:'İsabetli şut',u:'maç başına',g:'h',q:1,f:es('ontarget_scoring_att_team')},
  {k:'box',l:'Rakip ceza sahasında buluşma',u:'maç başına',g:'h',q:1,f:es('touches_in_opp_box_team',{per:1})},
  {k:'big',l:'Büyük fırsat',u:'maç başına',g:'h',f:es('big_chance_team',{per:1})},
@@ -73,14 +79,22 @@ const EU_METRICS=[
  {k:'pos',l:'Topa sahip olma',p:1,g:'h',neu:1,f:es('possession_percentage_team')},
  {k:'pas',l:'Başarılı pas',u:'maç başına',g:'h',neu:1,f:es('accurate_pass_team')},
  {k:'acc',l:'Pas isabeti',p:1,g:'h',neu:1,f:es('accurate_pass_team',{sec:1})},
+ {k:'fin',l:'Bitiricilik',p:1,g:'h',f:mq('fin')},
+ {k:'dri',l:'Başarılı dribling',u:'maç başına',g:'h',f:mq('drib')},
+ {k:'rpa',l:'Rakip sahada başarılı pas',u:'maç başına',g:'h',neu:1,f:mq('rpas')},
+ {k:'hiz',l:'Hızlı hücum golü',u:'toplam',g:'h',f:mq('hizli')},
  {k:'cro',l:'Başarılı orta',u:'maç başına',g:'h',f:es('accurate_cross_team')},
  {k:'cor',l:'Korner',u:'maç başına',g:'h',f:es('corner_taken_team',{per:1})},
  {k:'set',l:'Duran toptan gol',u:'toplam',g:'h',f:es('_set_piece_goals_team')},
  {k:'ga',l:'Yenilen gol',u:'maç başına',g:'s',asc:1,q:1,f:gaA},
  {k:'xga',l:'Rakibin gol beklentisi (xGA)',u:'maç başına',g:'s',asc:1,q:1,f:es('expected_goals_conceded_team',{per:1})},
+ {k:'ppda',l:'Pres yoğunluğu (PPDA)',u:'düşük olan daha yoğun',g:'s',asc:1,neu:1,f:mq('ppda')},
  {k:'cs',l:'Gol yemeden biten maç',u:'toplam',g:'s',q:1,f:es('clean_sheet_team')},
  {k:'sha',l:'Rakibin şutu',u:'maç başına',g:'s',asc:1,f:t=>sum(t).shotsA},
  {k:'hi',l:'Hücum bölgesinde top kazanma',u:'maç başına',g:'s',q:1,f:es('poss_won_att_3rd_team')},
+ {k:'rec',l:'Top kazanma',u:'maç başına',g:'s',f:mq('rec')},
+ {k:'iki',l:'Kazanılan ikili mücadele',p:1,g:'s',f:mq('ikili')},
+ {k:'aer',l:'Kazanılan hava topu',p:1,g:'s',f:mq('hava')},
  {k:'int',l:'Pas arası',u:'maç başına',g:'s',f:es('interception_team')},
  {k:'tac',l:'Topa müdahale',u:'maç başına',g:'s',f:es('total_tackle_team')},
  {k:'clr',l:'Tehlike uzaklaştırma',u:'maç başına',g:'s',neu:1,f:es('effective_clearance_team')},
