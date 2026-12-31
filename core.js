@@ -1,6 +1,6 @@
 // Veri ve hesaplama katmanı. Ekrana hiçbir şey yazmaz. data/ klasöründeki dosyaların yapısı eski siteyle aynıdır.
-const LEAGUES={tr:'Süper Lig',47:'Premier League',87:'La Liga',55:'Serie A',54:'Bundesliga',53:'Ligue 1',57:'Eredivisie',61:'Liga Portugal',40:'Belçika Pro Lig',268:'Brezilya Série A'};
-const LIST=['tr','47','87','55','54','53','57','61','40','268'].map(l=>[l,LEAGUES[l]]);
+const LEAGUES={tr:'Süper Lig',47:'Premier League',87:'La Liga',55:'Serie A',54:'Bundesliga',53:'Ligue 1',57:'Eredivisie',61:'Liga Portugal',40:'Belçika Pro Lig',69:'İsviçre Süper Lig',268:'Brezilya Série A'};
+const LIST=['tr','47','87','55','54','53','57','61','40','69','268'].map(l=>[l,LEAGUES[l]]);
 const NOW='2026/27';
 const SEASONS=['2026/27','2025/26','2024/25','2023/24','2022/23'];
 const sCode=s=>s.slice(2,4)+s.slice(5);
@@ -12,7 +12,7 @@ const load=f=>loading[f]??=new Promise((ok,no)=>{const s=document.createElement(
 const radarAll=()=>typeof PLAYER_RADAR_DATA==='undefined'?{}:PLAYER_RADAR_DATA;
 const euroAll=()=>globalThis.EUROPE_DATA||{};
 // Bu sezon: eu-<lig>.js + ist-<lig>.js (şut, korner, kart). Geçmiş: g-<lig>-<sezon>.js
-const loadLeague=(l,s=NOW)=>s!==NOW?load(`g-${l}-${sCode(s)}`):l==='tr'?null:Promise.all([load('eu-'+l),l==='268'?null:load('ist-'+l).catch(()=>{})]);
+const loadLeague=(l,s=NOW)=>s!==NOW?load(`g-${l}-${sCode(s)}`):l==='tr'?null:Promise.all([load('eu-'+l),['268','69'].includes(l)?null:load('ist-'+l).catch(()=>{})]);
 const isTR=()=>league==='tr'&&season===NOW;
 const fmAll=()=>typeof FM_SUPERLIG==='undefined'?[]:[...FM_SUPERLIG.players,...(FM_SUPERLIG.supplementalPlayers||[])];
 
