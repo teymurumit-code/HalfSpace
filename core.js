@@ -1,6 +1,6 @@
 // Veri ve hesaplama katmanı. Ekrana hiçbir şey yazmaz. data/ klasöründeki dosyaların yapısı eski siteyle aynıdır.
-const LEAGUES={tr:'Süper Lig',47:'Premier League',87:'La Liga',55:'Serie A',54:'Bundesliga',53:'Ligue 1',57:'Eredivisie',61:'Liga Portugal',268:'Brezilya Série A'};
-const LIST=['tr','47','87','55','54','53','57','61','268'].map(l=>[l,LEAGUES[l]]);
+const LEAGUES={tr:'Süper Lig',47:'Premier League',87:'La Liga',55:'Serie A',54:'Bundesliga',53:'Ligue 1',57:'Eredivisie',61:'Liga Portugal',40:'Belçika Pro Lig',268:'Brezilya Série A'};
+const LIST=['tr','47','87','55','54','53','57','61','40','268'].map(l=>[l,LEAGUES[l]]);
 const NOW='2026/27';
 const SEASONS=['2026/27','2025/26','2024/25','2023/24','2022/23'];
 const sCode=s=>s.slice(2,4)+s.slice(5);
