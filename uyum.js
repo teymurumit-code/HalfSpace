@@ -47,10 +47,10 @@ function kullanim(p,t,s,w){const y=Object.fromEntries(TSET[kind(p.pos)].map(k=>[
   if(pas<=.33)r(top?5:2,'Oyun kurulumu ona bırakılmamalı',`Pas sayısı ve isabeti mevkidaşlarının gerisinde.${top?` ${n} topa çok sahip olduğu için bu daha çok göze batar.`:''}`);
   if(G('aerials_won'))u(4.5,'Duran toplarda ve yan toplarda üstünlük sağlar',`90 dakikada ${nf(pv(p,'aerials_won'))} hava topu kazanıyor. Hem savunmada hem rakip kalede kornerlerde kullanılmalı.`);
   if(iyiPas&&!az(s.top)&&(G('aerials_won')||top))u(top?4:2.5,`${KAPALI} iyi olma potansiyeli var`,G('aerials_won')?'Topu rahat kullanıyor ve kornerlerde hava topu tehdidi ekliyor.':'Önde oynanan maçlarda topu dolaştırmakta zorlanmaz.');
-  if(G('interceptions'))u(pres||top?4.2:3,'Önde kurulan savunmada arkayı okuyabilir',`Pas arasında mevkidaşlarının üst sıralarında (${nf(pv(p,'interceptions'))}). Kontraları başlamadan kesebilir.`);
+  if(G('interceptions'))u(pres||top?4.2:3,'Öne çıkıp rakibin paslarını kesebilir',`Pas arasında mevkidaşlarının üst sıralarında (${nf(pv(p,'interceptions'))}). Rakibin ileri paslarını kesme işi ona verilebilir.`);
   if(M('recoveries',TK)>=.68)u(pres?4:3,'Rakibin üstüne çıkan, ilk müdahaleyi yapan stoper olabilir',`${sy('recoveries')}, topa müdahale ${nf(pv(p,TK))}.`);
   if(M('clearances','blocked_shots')>=.68)u(geri?4.5:2,'Ceza sahasını koruyan geride savunmaya uygun',`${sy('clearances')}, şut engelleme ${nf(pv(p,'blocked_shots'))}.${top?' Öndeyken skoru korumak için işe yarar.':''}`);
-  if(Z('interceptions'))r(top||pres?5:3.5,'Sık kontra yenen maçlarda dikkat',`Pas arası sayısı düşük (${nf(pv(p,'interceptions'))}).${top||pres?` ${n} önde oynadığı için arkasında geniş alan kalabilir.`:''}`);
+  if(Z('interceptions'))r(top||pres?4.5:3,'Araya girip pas kesmesi beklenmemeli',`90 dakikada ${nf(pv(p,'interceptions'))} pas arası, mevkisinin alt sıralarında. Pası kesme işini yanındaki stoper ya da önündeki orta saha almalı.`);
   if(Z('aerials_won'))r(4,'Yan toplarda yalnız bırakılmamalı',`90 dakikada yalnızca ${nf(pv(p,'aerials_won'))} hava topu kazanıyor.`);
   if(M('recoveries',TK)<=.33&&!az(s.pres))r(pres?4.5:2.5,'Öne çıkıp top kapması beklenmemeli',`${sy('recoveries')}, topa müdahale ${nf(pv(p,TK))}. Geride kalıp alanı kapatan stoper olmalı.`);
   if(geri&&M('clearances','blocked_shots')<=.33)r(3.5,'Ceza sahasında uzun süre savunma yapmak zorlayabilir',`${sy('clearances')}, şut engelleme ${nf(pv(p,'blocked_shots'))}.`);
@@ -64,7 +64,7 @@ function kullanim(p,t,s,w){const y=Object.fromEntries(TSET[kind(p.pos)].map(k=>[
   if(G('dribbles_succeeded'))u(cok(s.kontra)?4:3,'Topu taşıyarak hücumu başlatabilir',`${sy('dribbles_succeeded')}. Önünde boş alan bulduğunda etkili.`);
   if(pas>=.67)u(top?4.3:2.5,'Ortaya gelip pas oyununa katılabilir',`${sy('successful_passes')}, pas isabeti %${nf(pv(p,'successful_passes_accuracy'),1)}.`);
   if(def>=.64)u(3.8,'Rakibin en iyi kanadına karşı kullanılabilir',`${sy('recoveries')}, pas arası ${nf(pv(p,'interceptions'))}, topa müdahale ${nf(pv(p,TK))}.`);
-  if(def<=.36)r(pres||top?4.5:4,'Arkasında kalan boşluğa dikkat',`Top kazanma ve müdahale sayıları mevkisinde düşük.${top?` ${n} önde oynarken bu kanattan kontra gelebilir.`:''}`);
+  if(def<=.36)r(pres||top?4.5:4,'Savunmada desteğe ihtiyacı olabilir',`Top kazanma ve müdahale sayıları mevkisinde düşük.`);
   if(Z('crosses_succeeeded')&&hu<.5)r(cok(s.orta)?4:2,'Ondan çok orta beklenmemeli',`90 dakikada ${nf(pv(p,'crosses_succeeeded'))} isabetli orta. İçeri dönüp pas vermesi daha doğru.`);
   if(pas<=.33)r(top?4:2,'Baskı altında oyun kurmamalı',`Pas isabeti %${nf(pv(p,'successful_passes_accuracy'),1)}. Top ona geldiğinde yakın pas seçeneği gerekir.`);
   if(hu<=.3&&Z('dribbles_succeeded'))r(top?3.5:2,'Hücumda fark yaratması beklenmemeli','Pozisyon hazırlama ve adam eksiltme sayıları düşük, geride dengeyi koruyan bek olmalı.');
@@ -102,7 +102,7 @@ function kullanim(p,t,s,w){const y=Object.fromEntries(TSET[kind(p.pos)].map(k=>[
   if(G('gol90')&&!(poz>=.67))u(4.4,'Son vuruşu yapan oyuncu olmalı',`90 dakikada ${nf(pv(p,'gol90'))} penaltısız gol. Ceza sahasında çok topla buluşmasa da sonuç alıyor.`);
   if(G('aerials_won'))u(cok(s.orta)||cok(s.uzun)?4.8:3.6,'Orta ve uzun toplarda hedef oyuncu olabilir',`90 dakikada ${nf(pv(p,'aerials_won'))} hava topu kazanıyor.${az(s.orta)?` ${n} az orta açıyor, bu gücü kullanmak için kanatlardan daha çok orta gerekir.`:''}`);
   if(bag>=.67)u(top?4.2:3,'Geriye gelip arkadaşlarını oyuna sokabilir',`90 dakikada ${nf(pv(p,'chances_created'))} pozisyon hazırlıyor.`);
-  if(G('dribbles_succeeded'))u(cok(s.kontra)?4.4:3.2,'Arkada boşluk bulunan maçlarda etkili olabilir',`90 dakikada ${nf(pv(p,'dribbles_succeeded'))} başarılı çalım. Kontralarda topu ona taşıtmak mantıklı.`);
+  if(G('dribbles_succeeded'))u(cok(s.kontra)?4.4:3.2,'Topla birebir kalması hedeflenmeli',`90 dakikada ${nf(pv(p,'dribbles_succeeded'))} başarılı çalım, santraforlar arasında üst sıralarda.`);
   if(G('recoveries'))u(pres?4.3:2.5,'Önde preste ilk basan oyuncu olmalı',`90 dakikada ${nf(pv(p,'recoveries'))} top kazanıyor.`);
   if(y.gol90>=.67&&y.non_penalty_xg<=.5)r(3.5,'Gol sayısı bu tempoda sürmeyebilir',`Golleri, girdiği pozisyonların kalitesinin üstünde (90 dakikada ${nf(pv(p,'gol90'))} gol, ${nf(pv(p,'non_penalty_xg'))} xG).`);
   if(y.non_penalty_xg>=.6&&y.gol90<=.4)r(3.5,'Bitiriciliği geliştirmeli',`İyi pozisyona giriyor ama golü az (90 dakikada ${nf(pv(p,'non_penalty_xg'))} xG, ${nf(pv(p,'gol90'))} gol).`);
