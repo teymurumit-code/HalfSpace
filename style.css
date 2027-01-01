@@ -113,3 +113,7 @@ svg.bdg{display:inline-block;border:0;border-radius:0;background:none!important;
 .frm{flex:none;width:84px;height:80px}.frm text{font:700 12px Outfit,Inter,sans-serif}
 @media(max-width:620px){svg.bdg.xl{width:56px;height:61px}.frm{width:66px;height:63px}.km svg.bdg{width:18px;height:20px;flex:none}}
 @media(max-width:1219px){.ikili>.sutun{display:contents}.ikili>.sutun>.hrt{order:3}.ikili>.sutun>#avrlig{order:4}}
+.prz{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 6px;border-radius:8px;background:var(--mid);color:#fff;font:600 15px Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}.prz.good{background:light-dark(#12806a,#1f9c86)}.prz.bad{background:#c4532c}
+.pbox{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center}.pbox p{flex:1 1 240px;margin:0}.pana{display:grid;justify-items:center;gap:6px;font-size:14px;color:var(--mute)}.pana .prz{min-width:76px;height:64px;font-size:38px;border-radius:14px}.pana.kc .prz{min-width:56px;height:48px;font-size:26px;border-radius:12px}.pbox{align-items:end}.pbox p{align-self:center}
+.hero .pk .big{color:var(--lime)}.tpuan{display:flex;gap:14px;align-items:center}.tpuan .prz{min-width:70px;height:58px;font-size:34px;border-radius:14px}.tpuan div{display:grid;gap:3px}.tpuan div b{font-size:18px}.tpuan div span{color:#b7c4d1;font-size:14.500px}
+button.tl{border:0;background:none;padding:0;font:inherit;color:inherit;font-weight:600;cursor:pointer;text-align:left}.mrow.sec-t{background:var(--soft);border-radius:10px;padding-inline:10px}.pkr:empty{display:none}
