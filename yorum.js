@@ -71,7 +71,7 @@ function transfer(p,l,tid){return inLeague(l,p.s,()=>{const t=team(tid),ts=trait
  plus.sort((a,b)=>b[0]-a[0]);minus.sort((a,b)=>b[0]-a[0]);const sc=plus.slice(0,4).reduce((s,x)=>s+x[0],0)-minus.slice(0,4).reduce((s,x)=>s+x[0],0);
  const gain=diff.filter(x=>x.z>=.25).sort((a,b)=>b.z-a.z).slice(0,5),miss=diff.filter(x=>x.z<=-.25).sort((a,b)=>a.z-b.z).slice(0,4);
  const versus=act.slice(0,3).map(q=>{const c=TSET[kind(p.pos)].filter(k=>pv(p,k)!=null&&pv(q,k)!=null);return{q,n:c.length,w:c.filter(k=>pv(p,k)>pv(q,k)).length}});
- return{gain,miss,versus,basis:mw?'mevcut':'lig',t,ts,plus:plus.slice(0,5).map(x=>x[1]),minus:minus.slice(0,5).map(x=>x[1]),diff,act,loss,old,fit:!solid(p)?'Değerlendirmek için erken':sc>=3?'Güçlü uyum':sc>=-1?'Kısmi uyum':'Zayıf uyum',tone:!solid(p)?'':sc>=3?'good':sc>=-1?'':'bad'}})}
+ return{gain,miss,versus,basis:mw?'mevcut':'lig',t,ts,plus:plus.slice(0,5).map(x=>x[1]),minus:minus.slice(0,5).map(x=>x[1]),diff,act,loss,old,fit:!solid(p)?'Değerlendirmek için erken':sc>=3?'Uyumluluk: Yüksek':sc>=-1?'Uyumluluk: Orta':'Uyumluluk: Düşük',tone:!solid(p)?'':sc>=3?'good':sc>=-1?'':'bad'}})}
 
 // 90 dakikalık farkı 10 tam maça çevirir
 const low=k=>traitName(k).toLocaleLowerCase('tr').replace('xg','xG');
