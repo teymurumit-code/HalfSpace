@@ -96,3 +96,4 @@ main>.note,main>.empty,.head .note,.grup>.empty{background:var(--card);border:1p
 .pos,td .tl{vertical-align:middle}main>div>.note{background:var(--card);border:1px solid var(--line)}[data-alt]{white-space:nowrap;flex:none}
 @media(max-width:620px){.seg a,.seg button{padding:0 9px;font-size:14px}}
 .hero .kunye.uy dd{font:600 24px/1.2 Outfit,Inter,sans-serif}.hero .uy dd.good{color:var(--lime)}.hero .uy dd.bad{color:#ffae8a}.hero .kunye.uy{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}td small{font-size:12px}
+.mevki{display:grid;gap:5px;font-size:14px;color:var(--mute);max-width:360px}.mevki select{color:var(--ink)}.hero .mevki{color:#b7c4d1}.hero .mevki select{background:#26364a;border-color:#3c4e63;color:#fff}#mevkibox:empty{display:none}

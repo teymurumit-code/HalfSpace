@@ -20,7 +20,7 @@ const solid=p=>!!p.r&&mins(p.r)>=MIN;
 const peerMemo=new Map();
 function peers(p){const k=p.l+p.s+p.pos;if(!peerMemo.has(k)){const seen=new Set();peerMemo.set(k,pool(p.l,p.s).filter(q=>q.pos===p.pos&&solid(q)&&!seen.has(q.r.id)&&seen.add(q.r.id)))}return peerMemo.get(k)}
 const pctMemo=new Map();
-function pctOf(p,k){const ps=peers(p),c=p.l+p.s+p.pos+k;if(!pctMemo.has(c))pctMemo.set(c,ps.map(q=>pv(q,k)).filter(x=>x!=null));const vs=pctMemo.get(c),v=pv(p,k);if(v==null||vs.length<8)return null;const up=vs.filter(x=>x>v+1e-9).length,lo=vs.filter(x=>x<v-1e-9).length;return{k,v,rank:up+1,n:vs.length,pct:Math.max(0,Math.min(1,(lo+(vs.length-up-lo-1)/2)/(vs.length-1)))}}
+function pctOf(p,k){const ps=peers(p),c=p.l+p.s+p.pos+k;if(!pctMemo.has(c))pctMemo.set(c,ps.map(q=>pv(q,k)).filter(x=>x!=null));const vs=pctMemo.get(c),v=pv(p,k);if(v==null||vs.length<8)return null;const up=vs.filter(x=>x>v+1e-9).length,lo=vs.filter(x=>x<v-1e-9).length;return{k,v,rank:up+1,n:vs.length+(p.asil?1:0),pct:Math.max(0,Math.min(1,(lo+Math.max(0,vs.length-up-lo-1)/2)/(vs.length-1)))}}
 // "%90’ından iyi": sayının okunuşuna göre ek
 const BIR=['','’inden','’sinden','’ünden','’ünden','’inden','’sından','’sinden','’inden','’undan'],ON=['’ından','’undan','’sinden','’undan','’ından','’sinden','’ından','’inden','’inden','’ından'];
 const pctTxt=x=>{const n=Math.round(x*100);return `%${n}${n===100?'’ünden':n%10?BIR[n%10]:ON[n/10]}`};
@@ -35,7 +35,7 @@ function verdictText(p,ts){const s=strong(ts),w=weak(ts),g=style(ts),r=p.role.to
 /* ---- Benzer oyuncular ---- */
 // Her oyuncunun kendi ligindeki yüzdelikleri karşılaştırılır; aynı mevki, en az 450 dakika, en az 5 ortak ölçüt
 const vecMemo=new Map();
-const vec=p=>{const c=p.uid+p.l;if(!vecMemo.has(c))vecMemo.set(c,Object.fromEntries(traits(p).map(t=>[t.k,t.pct])));return vecMemo.get(c)};
+const vec=p=>{const c=p.uid+p.l+p.pos;if(!vecMemo.has(c))vecMemo.set(c,Object.fromEntries(traits(p).map(t=>[t.k,t.pct])));return vecMemo.get(c)};
 function similar(p,ls,n=6,skip=()=>false){if(!solid(p))return [];const a=vec(p),ks=Object.keys(a);if(ks.length<5)return [];const out=[],seen=new Set([p.r.id]);for(const l of ls)for(const q of data(l,p.s)?peersOf(l,p.pos,p.s):[]){if(seen.has(q.r.id)||skip(q))continue;seen.add(q.r.id);const b=vec(q),c=ks.filter(k=>b[k]!=null);if(c.length<5||c.length<ks.length*.7)continue;const d=Math.sqrt(c.reduce((s,k)=>s+(a[k]-b[k])**2,0)/c.length);out.push({q,score:1-d,same:c.filter(k=>a[k]>=.65&&b[k]>=.65).sort((x,y)=>a[y]+b[y]-a[x]-b[x]).slice(0,3),diff:c.map(k=>[k,b[k]-a[k]]).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0]})}return out.sort((x,y)=>y.score-x.score).slice(0,n)}
 const peersOf=(l,pos,s=NOW)=>{const x=pool(l,s).find(q=>q.pos===pos);return x?peers(x):[]};
 
