@@ -1,6 +1,9 @@
 // Veri ve hesaplama katmanı. Ekrana hiçbir şey yazmaz. data/ klasöründeki dosyaların yapısı eski siteyle aynıdır.
-const LEAGUES={tr:'Süper Lig',47:'Premier League',87:'La Liga',55:'Serie A',54:'Bundesliga',53:'Ligue 1',57:'Eredivisie',61:'Liga Portugal',40:'Belçika Pro Lig',69:'İsviçre Süper Lig',268:'Brezilya Série A'};
-const LIST=['tr','47','87','55','54','53','57','61','40','69','268'].map(l=>[l,LEAGUES[l]]);
+const LEAGUES={tr:'Süper Lig',47:'Premier League',87:'La Liga',55:'Serie A',54:'Bundesliga',53:'Ligue 1',57:'Eredivisie',61:'Liga Portugal',40:'Belçika Pro Lig',69:'İsviçre Süper Lig',135:'Yunanistan Süper Ligi',64:'İskoçya Premiership',38:'Avusturya Bundesliga',46:'Danimarka Süper Ligi',59:'Norveç Eliteserien',67:'İsveç Allsvenskan',196:'Polonya Ekstraklasa',122:'Çekya 1. Ligi',252:'Hırvatistan 1. Ligi',182:'Sırbistan Süper Ligi',189:'Romanya 1. Ligi',127:'İsrail Premier Ligi',268:'Brezilya Série A'};
+const GRUP=[['Büyük ligler',['tr','47','87','55','54','53']],['Diğer Avrupa ligleri',['57','61','40','69','135','64','38','46','59','67','196','122','252','182','189','127']],['Amerika',['268']]];
+const LIST=GRUP.flatMap(g=>g[1]).map(l=>[l,LEAGUES[l]]);
+// Takvim yılıyla oynanan ligler ve oyuncu verisi 2025/26’dan başlayan ligler
+const TAKVIM=['268','59','67'],KISA=['122','182','189','127'];
 const NOW='2026/27';
 const SEASONS=['2026/27','2025/26','2024/25','2023/24','2022/23'];
 const sCode=s=>s.slice(2,4)+s.slice(5);
@@ -12,7 +15,7 @@ const load=f=>loading[f]??=new Promise((ok,no)=>{const s=document.createElement(
 const radarAll=()=>typeof PLAYER_RADAR_DATA==='undefined'?{}:PLAYER_RADAR_DATA;
 const euroAll=()=>globalThis.EUROPE_DATA||{};
 // Bu sezon: eu-<lig>.js + ist-<lig>.js (şut, korner, kart). Geçmiş: g-<lig>-<sezon>.js
-const loadLeague=(l,s=NOW)=>s!==NOW?Promise.all([load(`g-${l}-${sCode(s)}`),load('mk-gecmis').catch(()=>{})]):l==='tr'?null:Promise.all([load('eu-'+l),load('mk-'+l).catch(()=>{}),['268','69'].includes(l)?null:load('ist-'+l).catch(()=>{})]);
+const loadLeague=(l,s=NOW)=>s!==NOW?Promise.all([load(`g-${l}-${sCode(s)}`),load('mk-gecmis').catch(()=>{})]):l==='tr'?null:Promise.all([load('eu-'+l),load('mk-'+l).catch(()=>{}),!['47','87','55','54','53','57','61','40','135'].includes(l)?null:load('ist-'+l).catch(()=>{})]);
 const isTR=()=>league==='tr'&&season===NOW;
 const fmAll=()=>typeof FM_SUPERLIG==='undefined'?[]:[...FM_SUPERLIG.players,...(FM_SUPERLIG.supplementalPlayers||[])];
 
@@ -23,8 +26,8 @@ function euNow(l){const d=euroAll()[l]?.[NOW],z=globalThis.ISTAT?.[l];if(d&&z&&!
 function hist(l,s){const d=globalThis.GECMIS?.[l]?.[s];if(!d||d.matches)return d;const P=d.pre;d.matches=d.m.map(([date,h,a,hg,ag,aw,...v],i)=>{const m={id:i,date,home:P+h,away:P+a,homeGoals:hg,awayGoals:ag,awarded:!!aw};if(v.length)putStats(m,v);return m});d.ist=d.m.some(m=>m.length>6);d.teamStats=Object.fromEntries(Object.entries(d.ts).map(([t,x])=>[t,Object.fromEntries(Object.entries(x).map(([k,[value,secondary,matches]])=>[k,{value,secondary,matches}]))]));const R=[];d.players=d.p.map(([id,name,t,ps,app,min,g,a,pen,v,gk])=>{const key=P+t+'_'+id,position=ps?{primaryPosition:{key:ps}}:null,metrics={};d.pk.forEach((k,i)=>{const x=v[i];if(x!=null)metrics[k]={per90:x,statValue:x}});if(gk){if(gk[0]!=null)metrics.saves&&(metrics.saves.statValue=gk[0]);if(gk[1]!=null)metrics.goals_conceded&&(metrics.goals_conceded.statValue=gk[1])}if(metrics.goals_prevented)metrics.goals_prevented.statValue=Math.round(metrics.goals_prevented.per90*min/9)/10;const src='https://www.fotmob.com/players/'+id;R.push({id:key,name,position,metrics,source:src,mainLeague:{stats:[{localizedTitleId:'minutes_played',value:min}]}});return{id,key,name,position,team:P+t,appearances:app,minutes90:min,starts:null,goals:g,assists:a,penaltyGoals:pen,source:src,radarId:key}});d.radar={players:R,links:{}};return d}
 const data=(l=league,s=season)=>s!==NOW?hist(l,s):l==='tr'?TURKEY_2627:euNow(l);
 // Brezilya takvim yılıyla oynanır: veride sezon adı ayrıca durur
-const sz=(l=league,s=season)=>s!==NOW&&l==='268'?s.slice(0,4):data(l,s)?.sezon||s;
-const seasonsOf=()=>SEASONS;
+const sz=(l=league,s=season)=>s!==NOW&&TAKVIM.includes(l)?s.slice(0,4):data(l,s)?.sezon||s;
+const seasonsOf=l=>KISA.includes(l)?SEASONS.slice(0,2):SEASONS;
 const team=(id,d=data())=>d?.teams.find(t=>t.id===id);
 const num=v=>v==null||!/^%?\d+(,\d+)?$/.test(v)?null:Number(v.replace('%','').replace(',','.'));
 const mk=(t,k,s=season)=>num(MACKOLIK_DATA[s]?.teams[t.id]?.[k]);
