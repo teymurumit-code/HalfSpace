@@ -46,7 +46,7 @@ const peersOf=(l,pos,s=NOW)=>{const x=pool(l,s).find(q=>q.pos===pos);return x?pe
 const NEED={gol90:['gf','gol'],non_penalty_xg:['xg','gol beklentisi'],shots:['sh','şut'],touches_opp_box:['box','rakip ceza sahasına girme'],chances_created:['big','pozisyon üretme'],crosses_succeeeded:['cro','orta'],recoveries:['rec','top kazanma'],interceptions:['int','pas arası'],'matchstats.headers.tackles':['tac','ikili mücadele'],aerials_won:['aer','hava topu'],successful_passes:['pas','pas oyunu'],goals_prevented:['ga','yenen gol']};
 const inLeague=(l,s,f)=>{const a=league,b=season;league=l;season=s;try{return f()}finally{league=a;season=b}};
 const SHAPES={leftwinger:/^(4-2-3-1|4-3-3|4-1-4-1|4-4-2|4-4-1-1|3-4-3|3-4-2-1|5-4-1|4-5-1|4-2-4|5-2-3)$/,centerattackingmidfielder:/^(4-2-3-1|4-4-1-1|3-4-2-1|3-4-1-2|4-3-1-2|4-1-2-1-2|3-5-1-1|4-3-2-1|3-1-4-2)$/};SHAPES.rightwinger=SHAPES.leftwinger;
-function transfer(p,l,tid,hs=NOW){return inLeague(l,hs,()=>{const t=team(tid),ts=traits(p),S=strong(ts),W=weak(ts),sq=pool(l,hs).filter(q=>q.team===tid&&q.key!==p.key&&fotId(q)!==fotId(p)),same=sq.filter(q=>q.pos===p.pos).sort((a,b)=>(b.minutes90||0)-(a.minutes90||0)),act=same.filter(q=>q.r&&(q.minutes90||0)>=180);
+function transfer(p,l,tid,hs=NOW){return inLeague(l,hs,()=>{const t=team(tid),ts=traits(p),S=strong(ts),W=weak(ts),sq=kadrosu(l,hs,tid).filter(q=>q.key!==p.key&&fotId(q)!==fotId(p)),same=sq.filter(q=>q.pos===p.pos).sort((a,b)=>(b.minutes90||0)-(a.minutes90||0)),act=same.filter(q=>q.r&&(q.minutes90||0)>=180);
  const plus=[],minus=[],third=x=>x&&!x.m.neu?(x.rank<=x.total/3?1:x.rank>x.total*2/3?-1:0):0,ofTeam=k=>{const m=NEED[k]&&metric(NEED[k][0]);return m?stat(t,m):null};
  // mevcut oyunculara göre fark (dakika ağırlıklı ortalama)
  const core=CORE[kind(p.pos)],ct=ts.filter(x=>core.includes(x.k)),cm=ct.length>=2?ct.reduce((s,x)=>s+x.pct,0)/ct.length:null,front=['st','am'].includes(kind(p.pos)),good=[];
@@ -69,7 +69,7 @@ function transfer(p,l,tid,hs=NOW){return inLeague(l,hs,()=>{const t=team(tid),ts
  if(p.l!==l)minus.push([1,`Sayıları ${LEAGUES[p.l]} maçlarından geliyor. ${LEAGUES[l]} seviyesi ve temposu farklı olduğu için birebir taşınmaz.`]);
  if(!solid(p))minus.push([3,`Bu sezon yalnızca ${nf(p.minutes90)} dakika oynadı, sayılarına güvenmek zor.`]);
  const old=p.t&&p.l===l&&p.s===hs?p.t:null,share=p.t&&p.goals!=null&&p.t.goalsFor?p.goals/p.t.goalsFor:0;
- const loss=p.s!==hs?'':share>=.2?`${p.t.name}, attığı ${p.t.goalsFor} golün ${p.goals} tanesini (%${nf(100*share,0)}) atan oyuncusunu kaybeder.`:p.assists>=4?`${p.t.name} ${p.assists} asist yapan oyuncusunu kaybeder.`:'';
+ const loss=p.s!==hs||gecis(p)?'':share>=.2?`${p.t.name}, attığı ${p.t.goalsFor} golün ${p.goals} tanesini (%${nf(100*share,0)}) atan oyuncusunu kaybeder.`:p.assists>=4?`${p.t.name} ${p.assists} asist yapan oyuncusunu kaybeder.`:'';
  plus.sort((a,b)=>b[0]-a[0]);minus.sort((a,b)=>b[0]-a[0]);const sc=plus.slice(0,4).reduce((s,x)=>s+x[0],0)-minus.slice(0,4).reduce((s,x)=>s+x[0],0);
  const gain=diff.filter(x=>x.z>=.25).sort((a,b)=>b.z-a.z).slice(0,5),miss=diff.filter(x=>x.z<=-.25).sort((a,b)=>a.z-b.z).slice(0,4);
  const versus=act.slice(0,3).map(q=>{const c=TSET[kind(p.pos)].filter(k=>pv(p,k)!=null&&pv(q,k)!=null);return{q,n:c.length,w:c.filter(k=>TERS[k]?pv(p,k)<pv(q,k):pv(p,k)>pv(q,k)).length}});
