@@ -28,7 +28,8 @@ const pctTxt=x=>{const n=Math.round(x*100);return `%${n}${n===100?'’ünden':n%
 const rankTxt2=t=>t.rank===1?`mevkisinde ligin birincisi (${t.n} oyuncu)`:t.rank===t.n?`mevkisinde son sırada (${t.n} oyuncu)`:`mevkidaşlarının ${pctTxt(t.pct)} iyi (${t.n} oyuncu içinde ${t.rank}.)`;
 // Aynı lig ve mevkide en az 450 dakika oynayanlar içindeki yeri. pct 1 = en iyi
 function traits(p){if(!solid(p)||!POS[p.pos])return [];const ps=peers(p);if(ps.length<8)return [];return TSET[kind(p.pos)].map(k=>{const r=pctOf(p,k);return r&&{...r,g:TRAIT[k][0]}}).filter(Boolean)}
-const strong=ts=>ts.filter(t=>t.pct>=.7).sort((a,b)=>b.pct-a.pct),weak=ts=>ts.filter(t=>t.pct<=.3).sort((a,b)=>a.pct-b.pct);
+const strong=ts=>ts.filter(t=>t.pct>=.7).sort((a,b)=>b.pct-a.pct),// Önde çok top kazanan hücumcuya ayrıca "az top kazanıyor" denmez
+ weak=ts=>ts.filter(t=>t.pct<=.3&&!(t.k==='recoveries'&&ts.some(x=>x.k==='on3'&&x.pct>=.6))).sort((a,b)=>a.pct-b.pct);
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a.at(-1);
 function style(ts){const g=[...new Set(strong(ts).map(t=>t.g))].slice(0,2);return g}
 function verdictText(p,ts){const s=strong(ts),w=weak(ts),g=style(ts),r=p.role.toLocaleLowerCase('tr');if(!s.length&&!w.length)return `${p.name}, ${LEAGUES[p.l]} ${r} ortalamasına yakın, dengeli bir oyuncu. Belirgin bir üstünlüğü ya da açığı görünmüyor.`;return [s.length?`${p.name}, ${andList(g)} bir ${r}. ${LOC[p.l]} mevkidaşlarına göre ${andList(s.slice(0,3).map(t=>TRAIT[t.k][1]))}.`:`${p.name}, ${LOC[p.l]} mevkidaşlarının önüne geçtiği belirgin bir alan yok.`,w.length?`Buna karşılık ${andList(w.slice(0,2).map(t=>TRAIT[t.k][2]))}.`:'Mevkidaşlarının belirgin gerisinde kaldığı bir alan yok.'].join(' ')}
